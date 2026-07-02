@@ -1,0 +1,19 @@
+Problem 1 — 403 Forbidden
+When I visited a website normally, my browser secretly sends extra information saying "I am Chrome on Windows." When I used 'requests.get()' without that info, Wikipedia saw a plain Python script and blocked it thinking it was a bot.
+Fix: I added a 'headers' dictionary with a 'User-Agent' key that pretends to be Chrome. Wikipedia believed me and let me in.
+
+Problem 2 — Wrong table selected
+The Wikipedia page has 9 tables. 'soup.find()' always grabs the very first match — like ctrl+F stopping at the first result. I wanted Table 2 (race calendar) and Table 5 (driver standings), not Table 0.
+Fix: I used 'soup.find_all()' which returns ALL matching tables as a list. Then I picked exactly which one I wanted using indexes like 'tables[2]' and 'tables[5]'.
+
+Problem 3 — IndexError
+Not all 24 rows in a table are data rows. Header and footer rows exist too. When I tried 'data[3]' on a header row that only had 0 cells, Python crashed — same as trying to access 'my_list[3]' on an empty list.
+Fix: I added 'if len(data) >= n' before accessing any cell. This checks "does this row have enough cells?" before touching them.
+
+Problem 4 — Footnotes like [b][c]
+Wikipedia adds footnote references directly inside cell text. So instead of '"26 September"' I got '"26 September[b][c]"'. Messy and unpredictable.
+Fix: I used '.split("[")' which breaks the string into a list at every '[' character giving '["26 September", "b]", "c]"]'. Then '[0]' grabbed just the first piece — the clean date.
+
+Problem 5 — Points column invisible
+HTML tables use two types of cells — 'td' for regular data and 'th' for header/special cells. The points column used a 'th'tag instead of 'td'. When I did 'find_all("td")' it completely ignored 'th' cells so points never appeared.
+Fix: I changed to 'find_all(["td", "th"])' to grab both types. But now the header row appeared again since it also uses `th`. So I added `if pos != "Pos."` — if the first cell says "Pos." I know it's the header row and skip it.
